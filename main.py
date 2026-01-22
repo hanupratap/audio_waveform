@@ -85,13 +85,9 @@ nodes_scatter = ax.scatter(*initial_node_pos.T, s=node_sizes, c=NODE_COLOR, alph
 colors = [PALETTE[i % len(PALETTE)] for i in range(NUM_BARS)]
 segments = np.zeros((NUM_BARS, 2, 2))
 segments[:, :, 0] = x_vals[:, np.newaxis]
-ref_segments = segments.copy()
 
-glow_collection = LineCollection(list(segments), colors="#B7E1E0", linewidths=14, alpha=0.18, capstyle="round", zorder=2)
 bar_collection = LineCollection(list(segments), colors=colors, linewidths=5, capstyle="round", zorder=3)
-reflect_collection = LineCollection(list(segments), colors=colors, linewidths=5, alpha=0.3, capstyle="round", zorder=4)
-for coll in (glow_collection, bar_collection, reflect_collection):
-    ax.add_collection(coll)
+ax.add_collection(bar_collection)
 
 main_text = ax.text(0.5, 0.8, "", ha="center", va="center", fontsize=11, color=TEXT_COLOR, alpha=0.0, weight="normal", zorder=5)
 
@@ -99,17 +95,19 @@ main_text = ax.text(0.5, 0.8, "", ha="center", va="center", fontsize=11, color=T
 def update(frame: int):
     loop_phase = (frame % TOTAL_FRAMES) / max(TOTAL_FRAMES - 1, 1)
     
-    # Waveform
-    jitter_phase = 2 * np.pi * loop_phase * 8 + JITTER_BASE
-    amps = np.maximum(generate_wave(loop_phase) + 0.015 * np.sin(jitter_phase) * np.cos(jitter_phase), 0.02)
+    # Waveform with jitter
+    base_amps = generate_wave(loop_phase)
+    
+    # Add pronounced jitter - rapid random-like variations
+    jitter_fast = 0.04 * np.sin(loop_phase * 2 * np.pi * 15 + BAR_INDICES * 3.7 + BAR_PHASES * 2)
+    jitter_med = 0.03 * np.sin(loop_phase * 2 * np.pi * 23 + BAR_PHASES * 4.2)
+    jitter_noise = 0.025 * np.sin(loop_phase * 2 * np.pi * 37 + BAR_INDICES * 5.1) * np.cos(loop_phase * 2 * np.pi * 19 + BAR_PHASES)
+    
+    amps = np.maximum(base_amps + jitter_fast + jitter_med + jitter_noise, 0.02)
     half = amps * 0.5
     
     segments[:, 0, 1], segments[:, 1, 1] = 0.5 - half, 0.5 + half
-    ref_segments[:, 0, 1] = 0.5 - half - 0.02
-    ref_segments[:, 1, 1] = 0.5 - half - 0.02 - amps * 0.4
-    
-    for coll, segs in [(glow_collection, segments), (bar_collection, segments), (reflect_collection, ref_segments)]:
-        coll.set_segments(list(segs))
+    bar_collection.set_segments(list(segments))
     
     # Network graph
     t = loop_phase * 2 * np.pi
@@ -134,7 +132,7 @@ def update(frame: int):
     main_text.set_text(EARNINGS_PHRASES[idx])
     main_text.set_alpha(alpha * 0.6)
     
-    return [edge_collection, nodes_scatter, glow_collection, bar_collection, reflect_collection, main_text]
+    return [edge_collection, nodes_scatter, bar_collection, main_text]
 
 
 if __name__ == "__main__":
