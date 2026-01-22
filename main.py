@@ -4,7 +4,7 @@ from matplotlib.animation import FFMpegWriter, FuncAnimation
 from matplotlib.collections import LineCollection
 
 # Config
-OUTPUT_FILE = "modern_earnings_viz.mp4"
+OUTPUT_FILE = "modern_earnings.mp4"
 FPS, DURATION_SEC = 60, 12
 TOTAL_FRAMES = FPS * DURATION_SEC
 RESOLUTION_DPI, WIDTH, HEIGHT = 250, 16, 9
