@@ -1,4 +1,4 @@
-# Modern Earnings Visualization
+# Audio waveform visualization
 
 An animated waveform visualization with network graph background for earnings call transcripts.
 
